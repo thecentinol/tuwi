@@ -1,11 +1,14 @@
 package components
 
 import (
+	"fmt"
+	"log/slog"
 	"strings"
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/atotto/clipboard"
 
 	"github.com/thecentinol/tuwi/internal/config"
 	"github.com/thecentinol/tuwi/internal/events"
@@ -44,6 +47,13 @@ func (e ErrorModel) Update(msg tea.Msg) (ErrorModel, tea.Cmd) {
 		switch {
 		case key.Matches(msg, e.keys.ErrorDismiss.ToBubbles()):
 			return e, events.DismissError()
+
+		case key.Matches(msg, e.keys.ErrorCopy.ToBubbles()):
+			err := e.copy()
+			if err != nil {
+				slog.Error("Failed to copy error modal text", "error", err)
+				e.SetText(fmt.Sprintf("failed to copy to clipboard: %s", err.Error()))
+			}
 		}
 	}
 
@@ -76,7 +86,18 @@ func (e *ErrorModel) SetText(text string) {
 
 func (e ErrorModel) HelpView() []key.Binding {
 	help := []key.Binding{
+		e.keys.ErrorCopy.ToBubbles(),
 		e.keys.ErrorDismiss.ToBubbles(),
 	}
 	return help
+}
+
+func (e *ErrorModel) copy() error {
+	if e.Text == "" {
+		return nil
+	}
+	if err := clipboard.WriteAll(e.Text); err != nil {
+		return err
+	}
+	return nil
 }

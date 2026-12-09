@@ -49,6 +49,7 @@ type keybinds struct {
 	Down                     []string `toml:"down"`
 	GoToTop                  []string `toml:"go-to-top"`
 	GoToBottom               []string `toml:"go-to-bottom"`
+	CopyError                []string `toml:"copy-error"`
 	DismissError             []string `toml:"dismiss-error"`
 	OpenHelpMenu             []string `toml:"open-help-menu"`
 	TogglePasswordVisibility []string `toml:"toggle-password-visibility"`
@@ -182,6 +183,7 @@ func applyCfg(cfg *config) *AppConfig {
 	applyKeys(&appCfg.Keybinds.Down, cfg.Keybinds.Down)
 	applyKeys(&appCfg.Keybinds.GotoTop, cfg.Keybinds.GoToTop)
 	applyKeys(&appCfg.Keybinds.GotoBottom, cfg.Keybinds.GoToBottom)
+	applyKeys(&appCfg.Keybinds.ErrorCopy, cfg.Keybinds.CopyError)
 	applyKeys(&appCfg.Keybinds.ErrorDismiss, cfg.Keybinds.DismissError)
 	applyKeys(&appCfg.Keybinds.OpenHelpMenu, cfg.Keybinds.OpenHelpMenu)
 	applyKeys(&appCfg.Keybinds.PasswordVisibility, cfg.Keybinds.TogglePasswordVisibility)

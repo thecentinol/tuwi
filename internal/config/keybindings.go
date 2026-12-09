@@ -60,6 +60,7 @@ type Keybindings struct {
 
 	// Error modal
 	ErrorDismiss Binding
+	ErrorCopy    Binding
 
 	// Password modal
 	PasswordVisibility Binding
@@ -236,6 +237,14 @@ var DefaultKeybinds = Keybindings{
 		HelpDescription: "dismiss",
 		Description:     "Dismiss the error modal",
 	},
+	ErrorCopy: Binding{
+		ViewName:        errModalView,
+		Group:           errModalGroup,
+		Keys:            []string{"c"},
+		HelpKey:         "c",
+		HelpDescription: "copy",
+		Description:     "Copy the error message",
+	},
 
 	// Password modal
 	PasswordVisibility: Binding{
@@ -285,7 +294,7 @@ func (k Keybindings) All() []Binding {
 		k.FocusedWifiSaved, k.FocusedWifiAvailable, k.FocusedInfoPane, k.Cancel, k.Quit,
 		k.WifiConnectSaved, k.WifiDisconnect, k.WifiForget, k.WifiAutoConnect, k.CopyInfoField,
 		k.WifiScan, k.WifiConnectAvailable, k.Up, k.Down, k.GotoTop, k.GotoBottom, k.OpenHelpMenu,
-		k.ErrorDismiss, k.PasswordVisibility, k.PasswordSubmit,
+		k.ErrorCopy, k.ErrorDismiss, k.PasswordVisibility, k.PasswordSubmit,
 	}
 }
 
