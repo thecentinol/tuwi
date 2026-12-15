@@ -334,10 +334,10 @@ func TestApplyTheme_PresetDefault(t *testing.T) {
 			got.Error.Text.Color, DefaultTheme.Error.Text.Color,
 		)
 	}
-	if got.Password.BorderContent.Color != DefaultTheme.Password.BorderContent.Color {
+	if got.PasswordInput.BorderContent.Color != DefaultTheme.PasswordInput.BorderContent.Color {
 		t.Errorf(
-			"PasswordModal BorderContent = %v, want default PasswordModal BorderContent %v",
-			got.Password.BorderContent.Color, DefaultTheme.Password.BorderContent.Color,
+			"PasswordInputModal BorderContent = %v, want default PasswordInputModal BorderContent %v",
+			got.PasswordInput.BorderContent.Color, DefaultTheme.PasswordInput.BorderContent.Color,
 		)
 	}
 }
@@ -368,10 +368,10 @@ func TestApplyTheme_PresetRosePine(t *testing.T) {
 			got.Error.Text.Color, RosePine.Error.Text.Color,
 		)
 	}
-	if got.Password.BorderContent.Color != RosePine.Password.BorderContent.Color {
+	if got.PasswordInput.BorderContent.Color != RosePine.PasswordInput.BorderContent.Color {
 		t.Errorf(
-			"PasswordModal BorderContent = %v, want RosePine PasswordModal BorderContent %v",
-			got.Password.BorderContent.Color, RosePine.Password.BorderContent.Color,
+			"PasswordInputModal BorderContent = %v, want RosePine PasswordInputModal BorderContent %v",
+			got.PasswordInput.BorderContent.Color, RosePine.PasswordInput.BorderContent.Color,
 		)
 	}
 }
@@ -402,10 +402,10 @@ func TestApplyTheme_PresetRosePineMoon(t *testing.T) {
 			got.Error.Text.Color, RosePineMoon.Error.Text.Color,
 		)
 	}
-	if got.Password.BorderContent.Color != RosePineMoon.Password.BorderContent.Color {
+	if got.PasswordInput.BorderContent.Color != RosePineMoon.PasswordInput.BorderContent.Color {
 		t.Errorf(
-			"PasswordModal BorderContent = %v, want RosePineMoon PasswordModal BorderContent %v",
-			got.Password.BorderContent.Color, RosePineMoon.Password.BorderContent.Color,
+			"PasswordInputModal BorderContent = %v, want RosePineMoon PasswordInputModal BorderContent %v",
+			got.PasswordInput.BorderContent.Color, RosePineMoon.PasswordInput.BorderContent.Color,
 		)
 	}
 }
@@ -427,10 +427,10 @@ func TestApplyTheme_PartialOverride(t *testing.T) {
 	if got.FG.Color != DefaultTheme.FG.Color {
 		t.Errorf("FG = %v, want default preset FG %v", got.FG.Color, DefaultTheme.FG.Color)
 	}
-	if got.Password.Border.Color != DefaultTheme.Password.Border.Color {
+	if got.PasswordInput.Border.Color != DefaultTheme.PasswordInput.Border.Color {
 		t.Errorf(
-			"Password Border = %v, want default preset Password Border %v",
-			got.Password.Border.Color, DefaultTheme.Password.Border.Color,
+			"PasswordInput Border = %v, want default preset PasswordInput Border %v",
+			got.PasswordInput.Border.Color, DefaultTheme.PasswordInput.Border.Color,
 		)
 	}
 	if got.BG.Color != cfg.BG.Color {

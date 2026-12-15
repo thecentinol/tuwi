@@ -60,9 +60,14 @@ var RosePine = Theme{
 		Border:        HexColor{Color: lipgloss.Color(love)},
 		BorderContent: HexColor{Color: lipgloss.Color(love)},
 	},
-	Password: PasswordTheme{
+	PasswordInput: PasswordInputTheme{
 		Border:        HexColor{Color: lipgloss.Color(foam)},
 		BorderContent: HexColor{Color: lipgloss.Color(foam)},
+	},
+	PasswordDisplay: PasswordDisplayTheme{
+		Border:        HexColor{Color: lipgloss.Color(foam)},
+		BorderContent: HexColor{Color: lipgloss.Color(foam)},
+		Text:          HexColor{Color: lipgloss.Color(text)},
 	},
 	Input: InputTheme{
 		TextFocused: HexColor{Color: lipgloss.Color(text)},
@@ -113,9 +118,14 @@ var RosePineMoon = Theme{
 		Border:        HexColor{Color: lipgloss.Color(moonLove)},
 		BorderContent: HexColor{Color: lipgloss.Color(moonLove)},
 	},
-	Password: PasswordTheme{
+	PasswordInput: PasswordInputTheme{
 		Border:        HexColor{Color: lipgloss.Color(moonFoam)},
 		BorderContent: HexColor{Color: lipgloss.Color(moonFoam)},
+	},
+	PasswordDisplay: PasswordDisplayTheme{
+		Border:        HexColor{Color: lipgloss.Color(moonFoam)},
+		BorderContent: HexColor{Color: lipgloss.Color(moonFoam)},
+		Text:          HexColor{Color: lipgloss.Color(moonText)},
 	},
 	Input: InputTheme{
 		TextFocused: HexColor{Color: lipgloss.Color(moonText)},

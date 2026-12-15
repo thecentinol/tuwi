@@ -8,21 +8,23 @@ const (
 	global = "global"
 
 	// ViewName
-	globalView        = global
-	wifiSavedView     = "wifi-saved"
-	wifiAvailableView = "wifi-available"
-	infoView          = "info"
-	errModalView      = "error-modal"
-	passwordView      = "password-modal"
+	globalView          = global
+	wifiSavedView       = "wifi-saved"
+	wifiAvailableView   = "wifi-available"
+	infoView            = "info"
+	errModalView        = "error-modal"
+	passwordInputView   = "password-input-modal"
+	passwordDisplayView = "password-display-modal"
 
 	// Group
-	globalGroup        = global
-	wifiSavedGroup     = "saved connections"
-	wifiAvailableGroup = "available networks"
-	infoGroup          = "info menu"
-	navGroup           = "navigation"
-	errModalGroup      = "error modal"
-	passwordGroup      = "password modal"
+	globalGroup          = global
+	wifiSavedGroup       = "saved connections"
+	wifiAvailableGroup   = "available networks"
+	infoGroup            = "info menu"
+	navGroup             = "navigation"
+	errModalGroup        = "error modal"
+	passwordInputGroup   = "password input modal"
+	passwordDisplayGroup = "password display modal"
 
 	// Keys
 	keyEnter = "enter"
@@ -37,8 +39,8 @@ type Keybindings struct {
 	FocusedWifiSaved     Binding
 	FocusedWifiAvailable Binding
 	FocusedInfoPane      Binding
-	Cancel               Binding
-	OpenHelpMenu         Binding // NOTE: Cancel is used to close the modal
+	Cancel               Binding // closes help menu & password display modal
+	OpenHelpMenu         Binding
 	Quit                 Binding
 
 	// WiFi
@@ -62,9 +64,13 @@ type Keybindings struct {
 	ErrorDismiss Binding
 	ErrorCopy    Binding
 
-	// Password modal
-	PasswordVisibility Binding
-	PasswordSubmit     Binding
+	// Password input modal
+	PasswordInputVisibility Binding
+	PasswordInputSubmit     Binding
+
+	// Password display modal
+	PasswordDisplayVisibility Binding
+	PasswordDisplayCopy       Binding
 }
 
 type Binding struct {
@@ -246,22 +252,40 @@ var DefaultKeybinds = Keybindings{
 		Description:     "Copy the error message",
 	},
 
-	// Password modal
-	PasswordVisibility: Binding{
-		ViewName:        passwordView,
-		Group:           passwordGroup,
+	// Password input modal
+	PasswordInputVisibility: Binding{
+		ViewName:        passwordInputView,
+		Group:           passwordInputGroup,
 		Keys:            []string{"ctrl+t"},
 		HelpKey:         "ctrl+t",
 		HelpDescription: "hide/show password",
 		Description:     "Toggle the password input's hidden state",
 	},
-	PasswordSubmit: Binding{
-		ViewName:        passwordView,
-		Group:           passwordGroup,
+	PasswordInputSubmit: Binding{
+		ViewName:        passwordInputView,
+		Group:           passwordInputGroup,
 		Keys:            []string{keyEnter},
 		HelpKey:         keyEnter,
 		HelpDescription: "submit",
 		Description:     "Submit password",
+	},
+
+	// Password display modal
+	PasswordDisplayVisibility: Binding{
+		ViewName:        passwordDisplayView,
+		Group:           passwordDisplayGroup,
+		Keys:            []string{"s"},
+		HelpKey:         "s",
+		HelpDescription: "show password",
+		Description:     "Show the password for a saved connection",
+	},
+	PasswordDisplayCopy: Binding{
+		ViewName:        passwordDisplayView,
+		Group:           passwordDisplayGroup,
+		Keys:            []string{"c"},
+		HelpKey:         "c",
+		HelpDescription: "copy password",
+		Description:     "Copy the password of a saved connection (when the modal is open)",
 	},
 }
 
@@ -294,7 +318,8 @@ func (k Keybindings) All() []Binding {
 		k.FocusedWifiSaved, k.FocusedWifiAvailable, k.FocusedInfoPane, k.Cancel, k.Quit,
 		k.WifiConnectSaved, k.WifiDisconnect, k.WifiForget, k.WifiAutoConnect, k.CopyInfoField,
 		k.WifiScan, k.WifiConnectAvailable, k.Up, k.Down, k.GotoTop, k.GotoBottom, k.OpenHelpMenu,
-		k.ErrorCopy, k.ErrorDismiss, k.PasswordVisibility, k.PasswordSubmit,
+		k.ErrorCopy, k.ErrorDismiss, k.PasswordInputVisibility, k.PasswordInputSubmit,
+		k.PasswordDisplayVisibility, k.PasswordDisplayCopy,
 	}
 }
 
@@ -307,7 +332,8 @@ func (k Keybindings) AllGrouped() []BindingGroup {
 	var info BindingGroup
 	var nav BindingGroup
 	var err BindingGroup
-	var password BindingGroup
+	var passwordInput BindingGroup
+	var passwordDisplay BindingGroup
 
 	for _, b := range k.All() {
 		if b.Group == globalGroup {
@@ -346,10 +372,16 @@ func (k Keybindings) AllGrouped() []BindingGroup {
 				Bindings: k.ByGroup(errModalGroup),
 			}
 		}
-		if b.Group == passwordGroup {
-			password = BindingGroup{
+		if b.Group == passwordInputGroup {
+			passwordInput = BindingGroup{
 				Title:    b.Group,
-				Bindings: k.ByGroup(passwordGroup),
+				Bindings: k.ByGroup(passwordInputGroup),
+			}
+		}
+		if b.Group == passwordDisplayGroup {
+			passwordInput = BindingGroup{
+				Title:    b.Group,
+				Bindings: k.ByGroup(passwordDisplayGroup),
 			}
 		}
 	}
@@ -360,7 +392,8 @@ func (k Keybindings) AllGrouped() []BindingGroup {
 	groups = append(groups, wifiAvailable)
 	groups = append(groups, info)
 	groups = append(groups, err)
-	groups = append(groups, password)
+	groups = append(groups, passwordInput)
+	groups = append(groups, passwordDisplay)
 	return groups
 }
 

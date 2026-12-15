@@ -29,33 +29,36 @@ type customTheme struct {
 
 	Success HexColor `toml:"success"`
 
-	Table    TableTheme    `toml:"table"`
-	Error    ErrorTheme    `toml:"error-modal"`
-	Password PasswordTheme `toml:"password-modal"`
-	Input    InputTheme    `toml:"input"`
-	HelpMenu HelpMenuTheme `toml:"help-menu"`
-	HelpView HelpViewTheme `toml:"help-view"`
+	Table           TableTheme           `toml:"table"`
+	Error           ErrorTheme           `toml:"error-modal"`
+	PasswordInput   PasswordInputTheme   `toml:"password-input-modal"`
+	PasswordDisplay PasswordDisplayTheme `toml:"password-display-modal"`
+	Input           InputTheme           `toml:"input"`
+	HelpMenu        HelpMenuTheme        `toml:"help-menu"`
+	HelpView        HelpViewTheme        `toml:"help-view"`
 }
 
 type keybinds struct {
-	ConnectSaved             []string `toml:"connect-saved"`
-	Disconnect               []string `toml:"disconnect"`
-	Forget                   []string `toml:"forget"`
-	AutoConnect              []string `toml:"auto-connect"`
-	Scan                     []string `toml:"scan"`
-	ConnectAvailable         []string `toml:"connect-available"`
-	CopyInfoField            []string `toml:"copy-info-field"`
-	Up                       []string `toml:"up"`
-	Down                     []string `toml:"down"`
-	GoToTop                  []string `toml:"go-to-top"`
-	GoToBottom               []string `toml:"go-to-bottom"`
-	CopyError                []string `toml:"copy-error"`
-	DismissError             []string `toml:"dismiss-error"`
-	OpenHelpMenu             []string `toml:"open-help-menu"`
-	TogglePasswordVisibility []string `toml:"toggle-password-visibility"`
-	SubmitPassword           []string `toml:"submit-password"`
-	Cancel                   []string `toml:"cancel"`
-	Quit                     []string `toml:"quit"`
+	ConnectSaved                  []string `toml:"connect-saved"`
+	Disconnect                    []string `toml:"disconnect"`
+	Forget                        []string `toml:"forget"`
+	AutoConnect                   []string `toml:"auto-connect"`
+	Scan                          []string `toml:"scan"`
+	ConnectAvailable              []string `toml:"connect-available"`
+	CopyInfoField                 []string `toml:"copy-info-field"`
+	Up                            []string `toml:"up"`
+	Down                          []string `toml:"down"`
+	GoToTop                       []string `toml:"go-to-top"`
+	GoToBottom                    []string `toml:"go-to-bottom"`
+	CopyError                     []string `toml:"copy-error"`
+	DismissError                  []string `toml:"dismiss-error"`
+	OpenHelpMenu                  []string `toml:"open-help-menu"`
+	TogglePasswordInputVisibility []string `toml:"toggle-password-visibility"`
+	SubmitPassword                []string `toml:"submit-password"`
+	ShowPassword                  []string `toml:"show-password"`
+	CopyPassword                  []string `toml:"copy-password"`
+	Cancel                        []string `toml:"cancel"`
+	Quit                          []string `toml:"quit"`
 }
 
 // the config thats used throughout the app
@@ -186,8 +189,10 @@ func applyCfg(cfg *config) *AppConfig {
 	applyKeys(&appCfg.Keybinds.ErrorCopy, cfg.Keybinds.CopyError)
 	applyKeys(&appCfg.Keybinds.ErrorDismiss, cfg.Keybinds.DismissError)
 	applyKeys(&appCfg.Keybinds.OpenHelpMenu, cfg.Keybinds.OpenHelpMenu)
-	applyKeys(&appCfg.Keybinds.PasswordVisibility, cfg.Keybinds.TogglePasswordVisibility)
-	applyKeys(&appCfg.Keybinds.PasswordSubmit, cfg.Keybinds.SubmitPassword)
+	applyKeys(&appCfg.Keybinds.PasswordInputVisibility, cfg.Keybinds.TogglePasswordInputVisibility)
+	applyKeys(&appCfg.Keybinds.PasswordInputSubmit, cfg.Keybinds.SubmitPassword)
+	applyKeys(&appCfg.Keybinds.PasswordDisplayVisibility, cfg.Keybinds.ShowPassword)
+	applyKeys(&appCfg.Keybinds.PasswordDisplayCopy, cfg.Keybinds.CopyPassword)
 	applyKeys(&appCfg.Keybinds.Cancel, cfg.Keybinds.Cancel)
 	applyKeys(&appCfg.Keybinds.Quit, cfg.Keybinds.Quit)
 
@@ -210,7 +215,8 @@ func applyTheme(ct *customTheme) *Theme {
 	ct.applyTo(&t)
 	ct.Table.ApplyTo(&t)
 	ct.Error.ApplyTo(&t)
-	ct.Password.ApplyTo(&t)
+	ct.PasswordInput.ApplyTo(&t)
+	ct.PasswordDisplay.ApplyTo(&t)
 	ct.Input.ApplyTo(&t)
 	ct.HelpMenu.ApplyTo(&t)
 	ct.HelpView.ApplyTo(&t)
