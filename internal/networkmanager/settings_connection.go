@@ -23,19 +23,6 @@ const (
 	SettingsConnectionSettingSecretFlagsKnown                  = SettingsConnectionSettingSecretFlagAgentOwned |
 		SettingsConnectionSettingSecretFlagNotSaved | SettingsConnectionSettingSecretFlagNotRequired
 
-	// NMWepKeyType
-	settingsConnectionWepKeyTypeUnknown    WepKeyType = 0
-	settingsConnectionWepKeyTypeKey        WepKeyType = 1
-	settingsConnectionWepKeyTypePassphrase WepKeyType = 2
-
-	// wps-method flags
-	settingsConnectionWpsMethodDefault    WpsMethod = 0
-	settingsConnectionWpsMethodDisabled   WpsMethod = 1 << 0
-	settingsConnectionWpsMethodAuto       WpsMethod = 1 << 1
-	settingsConnectionWpsMethodPbc        WpsMethod = 1 << 2
-	settingsConnectionWpsMethodPin        WpsMethod = 1 << 3
-	settingsConnectionWpsMethodPinDisplay WpsMethod = 1 << 4
-
 	// the top level block's of settings map returned from ...Settings.Connection.GetSettings().
 	// the map type := map[string]map[string]godbus.Variant
 	ConnectionSettingsConnectionBlock       = "connection"               // the connection block
@@ -223,41 +210,4 @@ func (settingsConnection) GetSettings(c *dbus.Client, path godbus.ObjectPath) (*
 	}
 
 	return &sc, nil
-}
-
-// Has checks if a SecretFlags has the given flag
-func (f SecretFlags) Has(flag SecretFlags) bool { return f&flag != 0 }
-
-// String returns the string representation of a NMWepKeyType
-func (t WepKeyType) String() string {
-	switch t {
-	case settingsConnectionWepKeyTypeUnknown:
-		return "Unknown"
-	case settingsConnectionWepKeyTypeKey:
-		return "Key"
-	case settingsConnectionWepKeyTypePassphrase:
-		return "Passphrase"
-	}
-
-	return fmt.Sprintf("Unknown (%d)", uint32(t))
-}
-
-// String returns the string representation of a WpsMethod
-func (m WpsMethod) String() string {
-	switch m {
-	case settingsConnectionWpsMethodDefault:
-		return "Default"
-	case settingsConnectionWpsMethodDisabled:
-		return "Disabled"
-	case settingsConnectionWpsMethodAuto:
-		return "Auto"
-	case settingsConnectionWpsMethodPbc:
-		return "Push Button Connect"
-	case settingsConnectionWpsMethodPin:
-		return "PIN"
-	case settingsConnectionWpsMethodPinDisplay:
-		return "PIN (display)"
-	}
-
-	return fmt.Sprintf("0x%x", uint32(m))
 }
