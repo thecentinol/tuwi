@@ -48,6 +48,9 @@ type Model struct {
 	passwordInputModal     comp.PasswordInputModel
 	showPasswordInputModal bool
 
+	passwordDisplayModal     comp.PasswordDisplayModal
+	showPasswordDisplayModal bool
+
 	errorModal     comp.ErrorModel
 	showErrorModal bool
 
@@ -66,6 +69,7 @@ func NewModel(client *dbus.Client, cfg config.AppConfig) Model {
 		infoPane:             info.NewInfoModel(client, cfg),
 		HelpMenu:             apphelp.NewHelpMenu(cfg),
 		passwordInputModal:   comp.NewPasswordInputModal(cfg),
+		passwordDisplayModal: comp.NewPasswordDisplayModal(cfg),
 		errorModal:           comp.NewErrorModal(cfg),
 		keys:                 cfg.Keybinds,
 		theme:                &cfg.Theme,
@@ -127,6 +131,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.passwordInputModal.Content = string(msg.Network.SSID)
 		return m, m.passwordInputModal.Init()
 
+	case events.ShowPasswordDisplayModalMsg:
+		m.showPasswordDisplayModal = true
+		m.passwordDisplayModal.SetConnectionSSID(msg.ConnectionSSID)
+		m.passwordDisplayModal.SetPassword(msg.Password)
+		return m, m.passwordDisplayModal.Init()
+
 	case events.PasswordInputResultMsg:
 		m.showPasswordInputModal = false
 
@@ -146,6 +156,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.errorModal.SetText(msg.Err.Error())
 		return m, m.errorModal.Init()
 
+	case events.DismissPasswordDisplayModalMsg:
+		m.showPasswordDisplayModal = false
+
 	case events.DismissErrorMsg:
 		m.showErrorModal = false
 
@@ -161,6 +174,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		if m.showPasswordInputModal {
 			m.passwordInputModal, cmd = m.passwordInputModal.Update(msg)
+			cmds = append(cmds, cmd)
+		}
+		if m.showPasswordDisplayModal {
+			m.passwordDisplayModal, cmd = m.passwordDisplayModal.Update(msg)
 			cmds = append(cmds, cmd)
 		}
 		if m.showErrorModal {
@@ -188,6 +205,7 @@ func (m Model) View() tea.View {
 	kbView := m.HelpMenu.View().Content
 	helpView := m.HelpView()
 	passwordInputView := m.passwordInputModal.View().Content
+	passwordDisplayView := m.passwordDisplayModal.View().Content
 	errorModalView := m.errorModal.View().Content
 	infoView := m.infoPane.View().Content
 
@@ -222,6 +240,15 @@ func (m Model) View() tea.View {
 		layers = append(layers, modal)
 	}
 
+	if m.showPasswordDisplayModal && !m.showErrorModal {
+		modal := lipgloss.NewLayer(passwordDisplayView).
+			Z(1).
+			X(m.passwordDisplayModal.X).
+			Y(m.passwordDisplayModal.Y)
+
+		layers = append(layers, modal)
+	}
+
 	if m.showErrorModal && !m.showPasswordInputModal {
 		errorModal := lipgloss.NewLayer(errorModalView).
 			Z(1).
@@ -252,6 +279,9 @@ func (m *Model) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 	switch {
 	case m.showPasswordInputModal:
 		m.passwordInputModal, cmd = m.passwordInputModal.Update(msg)
+
+	case m.showPasswordDisplayModal:
+		m.passwordDisplayModal, cmd = m.passwordDisplayModal.Update(msg)
 
 	case key.Matches(msg, m.keys.Quit.ToBubbles()):
 		return tea.Quit
