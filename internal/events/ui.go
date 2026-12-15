@@ -7,10 +7,10 @@ import (
 )
 
 type (
-	ShowPasswordModalMsg struct {
+	ShowPasswordInputModalMsg struct {
 		Network *nm.AccessPointProperties
 	}
-	PasswordResultMsg struct {
+	PasswordInputResultMsg struct {
 		Cancelled bool
 		Password  string
 	}

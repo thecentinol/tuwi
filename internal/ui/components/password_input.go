@@ -10,7 +10,7 @@ import (
 	"github.com/thecentinol/tuwi/internal/events"
 )
 
-type PasswordModel struct {
+type PasswordInputModel struct {
 	theme *config.Theme
 	Input textinput.Model
 	keys  config.Keybindings
@@ -23,7 +23,7 @@ type PasswordModel struct {
 	Focused bool
 }
 
-func NewPasswordModal(cfg config.AppConfig) PasswordModel {
+func NewPasswordInputModal(cfg config.AppConfig) PasswordInputModel {
 	i := textinput.New()
 	i.Placeholder = "Enter Password"
 	i.SetVirtualCursor(true)
@@ -47,33 +47,33 @@ func NewPasswordModal(cfg config.AppConfig) PasswordModel {
 	s.Cursor.Blink = true
 	i.SetStyles(s)
 
-	return PasswordModel{
+	return PasswordInputModel{
 		theme: &cfg.Theme,
 		Input: i,
 		keys:  cfg.Keybinds,
 	}
 }
 
-func (p PasswordModel) Init() tea.Cmd {
+func (p PasswordInputModel) Init() tea.Cmd {
 	return textinput.Blink
 }
 
-func (p PasswordModel) Update(msg tea.Msg) (PasswordModel, tea.Cmd) {
+func (p PasswordInputModel) Update(msg tea.Msg) (PasswordInputModel, tea.Cmd) {
 	var cmd tea.Cmd
 
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
 		switch {
-		case key.Matches(msg, p.keys.PasswordVisibility.ToBubbles()):
+		case key.Matches(msg, p.keys.PasswordInputVisibility.ToBubbles()):
 			if p.Input.EchoMode == textinput.EchoPassword {
 				p.Input.EchoMode = textinput.EchoNormal
 			} else {
 				p.Input.EchoMode = textinput.EchoPassword
 			}
-		case key.Matches(msg, p.keys.PasswordSubmit.ToBubbles()):
+		case key.Matches(msg, p.keys.PasswordInputSubmit.ToBubbles()):
 			password := p.Input.Value()
 			p.Input.Reset()
-			return p, handlePasswordSubmit(password)
+			return p, handlePasswordInputSubmit(password)
 		case key.Matches(msg, p.keys.Cancel.ToBubbles()):
 			p.Input.Reset()
 			return p, handlePasswordClose()
@@ -84,9 +84,9 @@ func (p PasswordModel) Update(msg tea.Msg) (PasswordModel, tea.Cmd) {
 	return p, cmd
 }
 
-func (p PasswordModel) View() tea.View {
+func (p PasswordInputModel) View() tea.View {
 	container := NewBorderContent(
-		p.theme.Password.Border.Color, p.theme.Password.BorderContent.Color, 0,
+		p.theme.PasswordInput.Border.Color, p.theme.PasswordInput.BorderContent.Color, 0,
 	)
 
 	input := lipgloss.JoinHorizontal(
@@ -98,18 +98,18 @@ func (p PasswordModel) View() tea.View {
 	return tea.NewView(container.Render(p.Content, input, p.Width))
 }
 
-func (p PasswordModel) HelpView() []key.Binding {
+func (p PasswordInputModel) HelpView() []key.Binding {
 	help := []key.Binding{
-		p.keys.PasswordVisibility.ToBubbles(),
-		p.keys.PasswordSubmit.ToBubbles(),
+		p.keys.PasswordInputVisibility.ToBubbles(),
+		p.keys.PasswordInputSubmit.ToBubbles(),
 		p.keys.Cancel.ToBubbles(),
 	}
 	return help
 }
 
-func handlePasswordSubmit(password string) tea.Cmd {
+func handlePasswordInputSubmit(password string) tea.Cmd {
 	return func() tea.Msg {
-		return events.PasswordResultMsg{
+		return events.PasswordInputResultMsg{
 			Cancelled: false,
 			Password:  password,
 		}
@@ -118,7 +118,7 @@ func handlePasswordSubmit(password string) tea.Cmd {
 
 func handlePasswordClose() tea.Cmd {
 	return func() tea.Msg {
-		return events.PasswordResultMsg{
+		return events.PasswordInputResultMsg{
 			Cancelled: true,
 			Password:  "",
 		}

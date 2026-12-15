@@ -243,7 +243,7 @@ func (a *AvailableModel) handleConnect(
 
 	default:
 		return *a, func() tea.Msg {
-			return events.ShowPasswordModalMsg{Network: &connection}
+			return events.ShowPasswordInputModalMsg{Network: &connection}
 		}
 	}
 

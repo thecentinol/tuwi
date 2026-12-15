@@ -13,7 +13,7 @@ func (m *Model) setDimensions() {
 
 	setWifiDimensions(&m.wifiSaved, &m.wifiAvailable, (m.width*2)/3, m.height-helpViewHeight)
 	setHelpMenuDimensions(&m.HelpMenu, m.width, m.height)
-	setPasswordModalDimensionsAndPos(&m.passwordModal, m.width, m.height, m.width/3)
+	setPasswordInputModalDimensionsAndPos(&m.passwordInputModal, m.width, m.height, m.width/3)
 	setErrorModalDimensionsAndPos(&m.errorModal, m.width, m.height)
 	m.infoPane.SetDimensions(m.width/3, m.height-helpViewHeight)
 }
@@ -52,8 +52,8 @@ func setHelpMenuDimensions(m *apphelp.Model, parentWidth, parentHeight int) {
 	m.SetOverlayPosition(overlayX, overlayY)
 }
 
-// set the dimensions and X/Y position of the password modal
-func setPasswordModalDimensionsAndPos(m *comp.PasswordModel, parentWidth, parentHeight,
+// set the dimensions and X/Y position of the password input modal
+func setPasswordInputModalDimensionsAndPos(m *comp.PasswordInputModel, parentWidth, parentHeight,
 	modalWidth int,
 ) {
 	iconWidth := 2 // the show/hide indicator icon on the right of the input

@@ -45,8 +45,8 @@ type Model struct {
 	HelpMenu     apphelp.Model
 	showHelpMenu bool
 
-	passwordModal     comp.PasswordModel
-	showPasswordModal bool
+	passwordInputModal     comp.PasswordInputModel
+	showPasswordInputModal bool
 
 	errorModal     comp.ErrorModel
 	showErrorModal bool
@@ -58,17 +58,17 @@ func NewModel(client *dbus.Client, cfg config.AppConfig) Model {
 	state := &wifi.State{}
 
 	return Model{
-		Client:        client,
-		focus:         FocusWifiSaved,
-		help:          help.New(),
-		wifiSaved:     wifi.NewWifiSavedModel(client, state, cfg),
-		wifiAvailable: wifi.NewWifiAvailableModel(client, state, cfg),
-		infoPane:      info.NewInfoModel(client, cfg),
-		HelpMenu:      apphelp.NewHelpMenu(cfg),
-		passwordModal: comp.NewPasswordModal(cfg),
-		errorModal:    comp.NewErrorModal(cfg),
-		keys:          cfg.Keybinds,
-		theme:         &cfg.Theme,
+		Client:               client,
+		focus:                FocusWifiSaved,
+		help:                 help.New(),
+		wifiSaved:            wifi.NewWifiSavedModel(client, state, cfg),
+		wifiAvailable:        wifi.NewWifiAvailableModel(client, state, cfg),
+		infoPane:             info.NewInfoModel(client, cfg),
+		HelpMenu:             apphelp.NewHelpMenu(cfg),
+		passwordInputModal:   comp.NewPasswordInputModal(cfg),
+		errorModal:           comp.NewErrorModal(cfg),
+		keys:                 cfg.Keybinds,
+		theme:                &cfg.Theme,
 	}
 }
 
@@ -121,14 +121,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// TODO: get previous focus before the HelpMenu was opened and switch back to that.
 		m.focus = FocusWifiAvailable
 
-	case events.ShowPasswordModalMsg:
-		m.showPasswordModal = true
+	case events.ShowPasswordInputModalMsg:
+		m.showPasswordInputModal = true
 		m.selectedNetwork = msg.Network
-		m.passwordModal.Content = string(msg.Network.SSID)
-		return m, m.passwordModal.Init()
+		m.passwordInputModal.Content = string(msg.Network.SSID)
+		return m, m.passwordInputModal.Init()
 
-	case events.PasswordResultMsg:
-		m.showPasswordModal = false
+	case events.PasswordInputResultMsg:
+		m.showPasswordInputModal = false
 
 		if msg.Cancelled {
 			return m, nil
@@ -159,8 +159,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.infoPane, cmd = m.infoPane.Update(msg)
 		cmds = append(cmds, cmd)
 
-		if m.showPasswordModal {
-			m.passwordModal, cmd = m.passwordModal.Update(msg)
+		if m.showPasswordInputModal {
+			m.passwordInputModal, cmd = m.passwordInputModal.Update(msg)
 			cmds = append(cmds, cmd)
 		}
 		if m.showErrorModal {
@@ -187,7 +187,7 @@ func (m Model) View() tea.View {
 	wifiAvailableView := m.wifiAvailable.View().Content
 	kbView := m.HelpMenu.View().Content
 	helpView := m.HelpView()
-	passwordView := m.passwordModal.View().Content
+	passwordInputView := m.passwordInputModal.View().Content
 	errorModalView := m.errorModal.View().Content
 	infoView := m.infoPane.View().Content
 
@@ -213,16 +213,16 @@ func (m Model) View() tea.View {
 
 	layers := []*lipgloss.Layer{base}
 
-	if m.showPasswordModal && !m.showErrorModal {
-		passwordModal := lipgloss.NewLayer(passwordView).
+	if m.showPasswordInputModal && !m.showErrorModal {
+		modal := lipgloss.NewLayer(passwordInputView).
 			Z(1).
-			X(m.passwordModal.X).
-			Y(m.passwordModal.Y)
+			X(m.passwordInputModal.X).
+			Y(m.passwordInputModal.Y)
 
-		layers = append(layers, passwordModal)
+		layers = append(layers, modal)
 	}
 
-	if m.showErrorModal && !m.showPasswordModal {
+	if m.showErrorModal && !m.showPasswordInputModal {
 		errorModal := lipgloss.NewLayer(errorModalView).
 			Z(1).
 			X(m.errorModal.X).
@@ -231,7 +231,7 @@ func (m Model) View() tea.View {
 		layers = append(layers, errorModal)
 	}
 
-	if m.showHelpMenu && !m.showErrorModal && !m.showPasswordModal {
+	if m.showHelpMenu && !m.showErrorModal && !m.showPasswordInputModal {
 		kbModal := lipgloss.NewLayer(kbView).
 			Z(1).
 			X(m.HelpMenu.GetXposition()).
@@ -250,8 +250,8 @@ func (m Model) View() tea.View {
 func (m *Model) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 	var cmd tea.Cmd
 	switch {
-	case m.showPasswordModal:
-		m.passwordModal, cmd = m.passwordModal.Update(msg)
+	case m.showPasswordInputModal:
+		m.passwordInputModal, cmd = m.passwordInputModal.Update(msg)
 
 	case key.Matches(msg, m.keys.Quit.ToBubbles()):
 		return tea.Quit
@@ -294,8 +294,8 @@ func (m *Model) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 func (m Model) HelpView() string {
 	var help []key.Binding
 
-	if m.showPasswordModal {
-		help = append(help, m.passwordModal.HelpView()...)
+	if m.showPasswordInputModal {
+		help = append(help, m.passwordInputModal.HelpView()...)
 	}
 	if m.showHelpMenu {
 		help = append(help, m.HelpMenu.HelpView()...)
@@ -306,16 +306,16 @@ func (m Model) HelpView() string {
 	if m.focus == FocusWifiSaved {
 		help = append(help, m.wifiSaved.HelpView()...)
 	}
-	if m.focus == FocusWifiAvailable && !m.showPasswordModal {
+	if m.focus == FocusWifiAvailable && !m.showPasswordInputModal {
 		help = append(help, m.wifiAvailable.HelpView()...)
 	}
-	if m.focus == FocusInfoPane && !m.showPasswordModal {
+	if m.focus == FocusInfoPane && !m.showPasswordInputModal {
 		help = append(help, m.infoPane.HelpView()...)
 	}
 
 	help = append(help, m.keys.Quit.ToBubbles())
 
-	if !m.showHelpMenu && !m.showErrorModal && !m.showPasswordModal {
+	if !m.showHelpMenu && !m.showErrorModal && !m.showPasswordInputModal {
 		help = append(help, m.keys.OpenHelpMenu.ToBubbles())
 	}
 
