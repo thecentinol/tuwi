@@ -7,13 +7,17 @@ import (
 )
 
 type (
-	ShowPasswordModalMsg struct {
+	ShowPasswordInputModalMsg struct {
 		Network *nm.AccessPointProperties
 	}
-	PasswordResultMsg struct {
+	PasswordInputResultMsg struct {
 		Cancelled bool
 		Password  string
 	}
+	ShowPasswordDisplayModalMsg struct {
+		ConnectionSSID, Password string
+	}
+	DismissPasswordDisplayModalMsg struct{}
 )
 
 type (
@@ -36,5 +40,17 @@ func OpenHelpMenu() tea.Cmd {
 func CloseHelpMenu() tea.Cmd {
 	return func() tea.Msg {
 		return CloseHelpMenuMsg{}
+	}
+}
+
+func ShowPasswordDisplayModal(connectionSSID, password string) tea.Cmd {
+	return func() tea.Msg {
+		return ShowPasswordDisplayModalMsg{Password: password, ConnectionSSID: connectionSSID}
+	}
+}
+
+func DismissPasswordDisplayModal() tea.Cmd {
+	return func() tea.Msg {
+		return DismissPasswordDisplayModalMsg{}
 	}
 }

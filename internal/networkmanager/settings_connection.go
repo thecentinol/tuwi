@@ -14,6 +14,7 @@ const (
 	// Methods
 	settingsConnectionDelete      = settingsConnectionIface + ".Delete"
 	settingsConnectionGetSettings = settingsConnectionIface + ".GetSettings"
+	settingsConnectionGetSecrets  = settingsConnectionIface + ".GetSecrets"
 
 	// NMSettingSecretFlags
 	SettingsConnectionSettingSecretFlagNone        SecretFlags = 0
@@ -30,6 +31,9 @@ const (
 	ConnectionSettingsWirelessSecurityBlock = "802-11-wireless-security" // the 802-11-wirless-security block
 	ConnectionSettingsIpv4Block             = "ipv4"                     // the IPv4 block
 	ConnectionSettingsIpv6Block             = "ipv6"                     // the IPv6 block
+
+	// for 'setting_name' arg passed to [ConnectionSettings.GetSecrets]
+	SettingsNameWirelessSecurity = ConnectionSettingsWirelessSecurityBlock
 )
 
 var SettingsConnection settingsConnection
@@ -210,4 +214,23 @@ func (settingsConnection) GetSettings(c *dbus.Client, path godbus.ObjectPath) (*
 	}
 
 	return &sc, nil
+}
+
+func (settingsConnection) GetSecrets(c *dbus.Client, path godbus.ObjectPath, settingName string,
+) (
+	map[string]map[string]godbus.Variant, error,
+) {
+	obj := c.Conn.Object(baseIface, path)
+	call := obj.Call(settingsConnectionGetSecrets, 0, settingName)
+
+	if call.Err != nil {
+		return nil, fmt.Errorf("GetSecrets: failed to get secrets: %w", call.Err)
+	}
+
+	var secrets map[string]map[string]godbus.Variant
+	if err := call.Store(&secrets); err != nil {
+		return nil, fmt.Errorf("GetSecrets: failed to get secrets: %w", err)
+	}
+
+	return secrets, nil
 }

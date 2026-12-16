@@ -78,6 +78,20 @@ func (s SavedModel) Update(msg tea.Msg) (SavedModel, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
 		switch {
+		case key.Matches(msg, s.keys.PasswordDisplayVisibility.ToBubbles()):
+			selected := s.selectedSavedNetwork()
+			if selected == nil {
+				// TODO: add debug log
+				return s, events.ShowError(fmt.Errorf("selectedSavedNetwork: no network selected"))
+			}
+
+			password, err := service.GetPassword(s.client, selected.Connection.ConnectionPath)
+			if err != nil {
+				return s, events.ShowError(err)
+			}
+
+			return s, events.ShowPasswordDisplayModal(selected.Connection.SSID, password)
+
 		case key.Matches(msg, s.keys.WifiConnectSaved.ToBubbles()):
 			selected := s.selectedSavedNetwork()
 			if selected == nil {

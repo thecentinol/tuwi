@@ -96,10 +96,16 @@ text = "#800000"
 border = "#008800"
 border-content = "#800000"
 
-# theming config for the password modal, seen when connecting to a new network
-[theme.password-modal]
+# theming config for the password input modal, seen when connecting to a new network
+[theme.password-input-modal]
 border = "#008800"
 border-content = "#008800"
+
+# theming config for the password display modal
+[theme.password-display-modal]
+border = "#008800"
+border-content = "#008800"
+text = "#c0c0c0"
 
 # theming config for an input area, i.e., the input area inside the password modal
 [theme.input]

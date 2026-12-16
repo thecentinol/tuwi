@@ -13,7 +13,8 @@ func (m *Model) setDimensions() {
 
 	setWifiDimensions(&m.wifiSaved, &m.wifiAvailable, (m.width*2)/3, m.height-helpViewHeight)
 	setHelpMenuDimensions(&m.HelpMenu, m.width, m.height)
-	setPasswordModalDimensionsAndPos(&m.passwordModal, m.width, m.height, m.width/3)
+	setPasswordInputModalDimensionsAndPos(&m.passwordInputModal, m.width, m.height, m.width/3)
+	setPasswordDisplayModalDimensionsAndPos(&m.passwordDisplayModal, m.width, m.height, m.width/3)
 	setErrorModalDimensionsAndPos(&m.errorModal, m.width, m.height)
 	m.infoPane.SetDimensions(m.width/3, m.height-helpViewHeight)
 }
@@ -52,8 +53,8 @@ func setHelpMenuDimensions(m *apphelp.Model, parentWidth, parentHeight int) {
 	m.SetOverlayPosition(overlayX, overlayY)
 }
 
-// set the dimensions and X/Y position of the password modal
-func setPasswordModalDimensionsAndPos(m *comp.PasswordModel, parentWidth, parentHeight,
+// set the dimensions and X/Y position of the password input modal
+func setPasswordInputModalDimensionsAndPos(m *comp.PasswordInputModel, parentWidth, parentHeight,
 	modalWidth int,
 ) {
 	iconWidth := 2 // the show/hide indicator icon on the right of the input
@@ -61,6 +62,22 @@ func setPasswordModalDimensionsAndPos(m *comp.PasswordModel, parentWidth, parent
 	m.Input.SetWidth(modalWidth - iconWidth - 4)
 
 	// get height and width of password modal
+	renderedPasswordModal := m.View().Content
+	getPasswordModalHeight := lipgloss.Height(renderedPasswordModal)
+	getPasswordModalWidth := lipgloss.Width(renderedPasswordModal)
+
+	// calculate X and Y coordinates of modal
+	m.X = (parentWidth / 2) - (getPasswordModalWidth / 2)
+	m.Y = (parentHeight / 2) - (getPasswordModalHeight / 2)
+}
+
+// set the dimensions and X/Y position of the password display modal
+func setPasswordDisplayModalDimensionsAndPos(m *comp.PasswordDisplayModal, parentWidth, parentHeight,
+	modalWidth int,
+) {
+	m.Width = modalWidth
+
+	// get height and width of modal
 	renderedPasswordModal := m.View().Content
 	getPasswordModalHeight := lipgloss.Height(renderedPasswordModal)
 	getPasswordModalWidth := lipgloss.Width(renderedPasswordModal)

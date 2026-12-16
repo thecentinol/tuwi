@@ -134,3 +134,28 @@ func DisplaySavedConnections(
 
 	return nearbyConnections
 }
+
+func GetPassword(c *dbus.Client, path godbus.ObjectPath) (string, error) {
+	secrets, err := nm.SettingsConnection.GetSecrets(c, path, nm.SettingsNameWirelessSecurity)
+	if err != nil {
+		return "", fmt.Errorf("GetPassword: %w", err)
+	}
+
+	sec, ok := secrets[nm.SettingsNameWirelessSecurity]
+	if !ok {
+		return "", fmt.Errorf("GetPassword: %q section not found in secrets",
+			nm.SettingsNameWirelessSecurity)
+	}
+
+	psk, ok := sec["psk"]
+	if !ok {
+		return "", fmt.Errorf("GetPassword: psk not found in %q secrets",
+			nm.SettingsNameWirelessSecurity)
+	}
+
+	password, ok := psk.Value().(string)
+	if !ok {
+		return "", fmt.Errorf("GetPassword: unexpected type %T for psk", psk.Value())
+	}
+	return password, nil
+}

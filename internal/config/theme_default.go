@@ -20,9 +20,14 @@ var DefaultTheme = Theme{
 		Border:        HexColor{Color: lipgloss.Green},
 		BorderContent: HexColor{Color: lipgloss.Red},
 	},
-	Password: PasswordTheme{
+	PasswordInput: PasswordInputTheme{
 		Border:        HexColor{Color: lipgloss.Green},
 		BorderContent: HexColor{Color: lipgloss.Green},
+	},
+	PasswordDisplay: PasswordDisplayTheme{
+		Border:        HexColor{Color: lipgloss.Green},
+		BorderContent: HexColor{Color: lipgloss.Green},
+		Text:          HexColor{Color: lipgloss.White},
 	},
 	Input: InputTheme{
 		TextFocused:        HexColor{Color: lipgloss.White},

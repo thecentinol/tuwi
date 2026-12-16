@@ -65,12 +65,13 @@ type Theme struct {
 
 	Success HexColor
 
-	Table    TableTheme
-	Error    ErrorTheme
-	Password PasswordTheme
-	Input    InputTheme
-	HelpMenu HelpMenuTheme
-	HelpView HelpViewTheme
+	Table           TableTheme
+	Error           ErrorTheme
+	PasswordInput   PasswordInputTheme
+	PasswordDisplay PasswordDisplayTheme
+	Input           InputTheme
+	HelpMenu        HelpMenuTheme
+	HelpView        HelpViewTheme
 }
 
 type TableTheme struct {
@@ -89,10 +90,17 @@ type ErrorTheme struct {
 	BorderContent HexColor `toml:"border-content"`
 }
 
-// password modal
-type PasswordTheme struct {
+// password input modal
+type PasswordInputTheme struct {
 	Border        HexColor `toml:"border"`
 	BorderContent HexColor `toml:"border-content"`
+}
+
+// password display modal
+type PasswordDisplayTheme struct {
+	Border        HexColor `toml:"border"`
+	BorderContent HexColor `toml:"border-content"`
+	Text          HexColor `toml:"text"`
 }
 
 type InputTheme struct {
@@ -162,13 +170,25 @@ func (e *ErrorTheme) ApplyTo(t *Theme) {
 	}
 }
 
-// same as ApplyTo on TableTheme, but for the PasswordTheme
-func (p *PasswordTheme) ApplyTo(t *Theme) {
+// same as ApplyTo on TableTheme, but for the PasswordInputTheme
+func (p *PasswordInputTheme) ApplyTo(t *Theme) {
 	if p.Border.Color != nil {
-		t.Password.Border = p.Border
+		t.PasswordInput.Border = p.Border
 	}
 	if p.BorderContent.Color != nil {
-		t.Password.BorderContent = p.BorderContent
+		t.PasswordInput.BorderContent = p.BorderContent
+	}
+}
+
+func (p *PasswordDisplayTheme) ApplyTo(t *Theme) {
+	if p.Border.Color != nil {
+		t.PasswordDisplay.Border = p.Border
+	}
+	if p.BorderContent.Color != nil {
+		t.PasswordDisplay.BorderContent = p.BorderContent
+	}
+	if p.Text.Color != nil {
+		t.PasswordDisplay.Text = p.Text
 	}
 }
 
