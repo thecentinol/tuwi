@@ -58,7 +58,7 @@ func (p PasswordDisplayModal) View() tea.View {
 		p.theme.PasswordDisplay.Border.Color, p.theme.PasswordDisplay.BorderContent.Color, 0,
 	)
 
-	password := lipgloss.NewStyle().Foreground(p.theme.FG).Render(p.password)
+	password := lipgloss.NewStyle().Foreground(p.theme.PasswordDisplay.Text).Render(p.password)
 
 	return tea.NewView(container.Render(p.connectionSSID, password, p.Width))
 }
