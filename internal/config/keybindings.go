@@ -379,7 +379,7 @@ func (k Keybindings) AllGrouped() []BindingGroup {
 			}
 		}
 		if b.Group == passwordDisplayGroup {
-			passwordInput = BindingGroup{
+			passwordDisplay = BindingGroup{
 				Title:    b.Group,
 				Bindings: k.ByGroup(passwordDisplayGroup),
 			}
