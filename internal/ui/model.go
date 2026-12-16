@@ -280,7 +280,7 @@ func (m *Model) handleKeyPressMsg(msg tea.KeyPressMsg) tea.Cmd {
 	case m.showPasswordInputModal:
 		m.passwordInputModal, cmd = m.passwordInputModal.Update(msg)
 
-	case m.showPasswordDisplayModal:
+	case m.showPasswordDisplayModal && !m.showErrorModal:
 		m.passwordDisplayModal, cmd = m.passwordDisplayModal.Update(msg)
 
 	case key.Matches(msg, m.keys.Quit.ToBubbles()):
