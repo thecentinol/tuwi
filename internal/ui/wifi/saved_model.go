@@ -128,6 +128,28 @@ func (s SavedModel) Update(msg tea.Msg) (SavedModel, tea.Cmd) {
 				slog.Error("Failed to forget saved connection", "error", err)
 				return s, events.ShowError(err)
 			}
+
+		case key.Matches(msg, s.keys.WifiAutoConnect.ToBubbles()):
+			selected := s.selectedSavedNetwork()
+			if selected == nil {
+				// TODO: add debug log
+				return s, events.ShowError(fmt.Errorf("selectedSavedNetwork: no network selected"))
+			}
+
+			if err := service.ToggleAutoConnect(s.client, &selected.Connection); err != nil {
+				slog.Error(
+					"Failed to toggle AutoConnect for",
+					"saved_connection", selected.Connection.ConnectionPath,
+					"error", err,
+				)
+				return s, events.ShowError(err)
+			}
+
+			// Update the AutoConnect state
+			selected.Connection.AutoConnect = !selected.Connection.AutoConnect
+			s.state.UpdateSaved(selected.Connection)
+			s.Table.SetRows(setSavedRows(s.state.Nearby, &s.state.ActiveConnection))
+			return s, events.WifiListChanged()
 		}
 
 	case events.SavedWifiMsg:
@@ -194,7 +216,9 @@ func (s SavedModel) View() tea.View {
 func (s SavedModel) HelpView() []key.Binding {
 	bindings := append(
 		s.Table.HelpView(),
+		s.keys.WifiAutoConnect.ToBubbles(),
 		s.keys.WifiConnectSaved.ToBubbles(),
+		s.keys.PasswordDisplayVisibility.ToBubbles(),
 		s.keys.WifiDisconnect.ToBubbles(),
 		s.keys.WifiForget.ToBubbles(),
 	)

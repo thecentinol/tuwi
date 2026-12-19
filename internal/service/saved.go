@@ -174,3 +174,20 @@ func GetPassword(c *dbus.Client, path godbus.ObjectPath) (string, error) {
 	}
 	return password, nil
 }
+
+func ToggleAutoConnect(c *dbus.Client, conn *nm.ConnectionSettings) error {
+	properties, err := nm.SettingsConnection.GetSettings(c, conn.ConnectionPath)
+	if err != nil {
+		return fmt.Errorf("ToggleAutoConnect: %w", err)
+	}
+
+	properties[nm.ConnectionSettingsConnectionBlock]["autoconnect"] = godbus.MakeVariant(
+		!conn.AutoConnect,
+	)
+
+	if err := nm.SettingsConnection.Update(c, conn.ConnectionPath, properties); err != nil {
+		return fmt.Errorf("ToggleAutoConnect: %w", err)
+	}
+
+	return nil
+}

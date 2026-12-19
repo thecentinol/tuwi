@@ -30,6 +30,16 @@ func (s *State) AddSaved(conn nm.ConnectionSettings) {
 	s.RefreshNearby()
 }
 
+func (s *State) UpdateSaved(conn nm.ConnectionSettings) {
+	for i := range s.Saved {
+		if s.Saved[i].ConnectionPath == conn.ConnectionPath {
+			s.Saved[i] = conn
+			break
+		}
+	}
+	s.RefreshNearby()
+}
+
 // when a ConnectionRemovedMsg is received, this function is used to
 // remove the selected connection from the SavedConnection (networks) slice.
 func (s *State) RemoveSaved(path godbus.ObjectPath) {
