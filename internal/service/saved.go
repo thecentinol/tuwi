@@ -19,7 +19,12 @@ func GetSavedNetworks(c *dbus.Client) ([]nm.ConnectionSettings, error) {
 	var savedNetworks []nm.ConnectionSettings
 
 	for _, path := range connPaths {
-		saved, err := nm.SettingsConnection.GetSettings(c, path)
+		properties, err := nm.SettingsConnection.GetSettings(c, path)
+		if err != nil {
+			return nil, fmt.Errorf("GetSavedNetworks: %w", err)
+		}
+
+		saved, err := propertiesToConnectionSettings(path, properties)
 		if err != nil {
 			return nil, fmt.Errorf("GetSavedNetworks: %w", err)
 		}
@@ -42,8 +47,13 @@ func GetNearbySavedNetworks(c *dbus.Client) ([]nm.ConnectionSettings, error) {
 
 	var nearby []nm.ConnectionSettings
 
-	for _, a := range available {
-		saved, err := nm.SettingsConnection.GetSettings(c, a)
+	for _, path := range available {
+		properties, err := nm.SettingsConnection.GetSettings(c, path)
+		if err != nil {
+			return nil, fmt.Errorf("GetNearbySavedNetworks: %w", err)
+		}
+
+		saved, err := propertiesToConnectionSettings(path, properties)
 		if err != nil {
 			return nil, fmt.Errorf("GetNearbySavedNetworks: %w", err)
 		}
@@ -57,9 +67,14 @@ func GetNearbySavedNetworks(c *dbus.Client) ([]nm.ConnectionSettings, error) {
 // build the SavedConnection struct from the returned connection-
 // path from NewConnectionMsg
 func BuildNewConnection(c *dbus.Client, connectionPath godbus.ObjectPath) (*nm.ConnectionSettings, error) {
-	saved, err := nm.SettingsConnection.GetSettings(c, connectionPath)
+	properties, err := nm.SettingsConnection.GetSettings(c, connectionPath)
 	if err != nil {
-		return nil, fmt.Errorf("AddNewConnection: %w", err)
+		return nil, fmt.Errorf("BuildNewConnection: %w", err)
+	}
+
+	saved, err := propertiesToConnectionSettings(connectionPath, properties)
+	if err != nil {
+		return nil, fmt.Errorf("BuildNewConnection: %w", err)
 	}
 
 	return saved, nil

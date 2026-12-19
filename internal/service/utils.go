@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	godbus "github.com/godbus/dbus/v5"
 	"golang.org/x/sys/unix"
 
 	nm "github.com/thecentinol/tuwi/internal/networkmanager"
@@ -235,4 +236,135 @@ func FormatSecretFlags(f nm.SecretFlags) string {
 	}
 
 	return strings.Join(flags, ", ")
+}
+
+// propertiesToConnectionSettings parses a raw [nm.PropertiesMap]
+// to a [nm.ConnectionSettings]
+func propertiesToConnectionSettings(path godbus.ObjectPath, properties nm.PropertiesMap,
+) (*nm.ConnectionSettings, error) {
+	var uuid string
+	autoConnect := true
+	ssid := "unknown"
+	var bssids []string
+	var mode string
+	var band string
+	var hidden bool
+	var macAddress string
+	var keyMgmt string
+	var authAlg string
+	var proto []string
+	var pskFlags uint32
+	var wepKeyFlags uint32
+	var wepKeyType uint32
+	var wpsMethod uint32
+
+	// filter out non-WiFi connections
+	connBlock, ok := properties["connection"]
+	if !ok || connBlock["type"].Value().(string) != nm.ConnectionSettingsWirelessBlock {
+		return nil, nil
+	}
+
+	rawUuid, ok := connBlock["uuid"]
+	if ok {
+		uuid = rawUuid.Value().(string)
+	}
+
+	autoConn, ok := connBlock["autoconnect"]
+	if ok {
+		autoConnect = autoConn.Value().(bool)
+	}
+
+	wirelessBlock, ok := properties["802-11-wireless"]
+	if !ok {
+		return nil, fmt.Errorf("propertiesToConnectionSettings: 802-11-wireless block not found")
+	}
+
+	rawSsid, ok := wirelessBlock["ssid"]
+	if ok {
+		if ssidBytes, ok := rawSsid.Value().([]byte); ok {
+			ssid = string(ssidBytes)
+		}
+	}
+
+	seenBssids, ok := wirelessBlock["seen-bssids"]
+	if ok {
+		bssids = seenBssids.Value().([]string)
+	}
+
+	rawMode, ok := wirelessBlock["mode"]
+	if ok {
+		mode = rawMode.Value().(string)
+	}
+
+	rawBand, ok := wirelessBlock["band"]
+	if ok {
+		band = rawBand.Value().(string)
+	}
+
+	rawHidden, ok := wirelessBlock["hidden"]
+	if ok {
+		hidden = rawHidden.Value().(bool)
+	}
+
+	rawMac, ok := wirelessBlock["mac-address"]
+	if ok {
+		macAddress = rawMac.Value().(string)
+	}
+
+	securityBlock, ok := properties[nm.ConnectionSettingsWirelessSecurityBlock]
+	if ok {
+		rawKeyMgmt, ok := securityBlock["key-mgmt"]
+		if ok {
+			keyMgmt = rawKeyMgmt.Value().(string)
+		}
+
+		rawAuthAlg, ok := securityBlock["auth-alg"]
+		if ok {
+			authAlg = rawAuthAlg.Value().(string)
+		}
+
+		rawProto, ok := securityBlock["proto"]
+		if ok {
+			proto = rawProto.Value().([]string)
+		}
+
+		rawPsk, ok := securityBlock["psk-flags"]
+		if ok {
+			pskFlags = rawPsk.Value().(uint32)
+		}
+
+		rawWepKeyFlags, ok := securityBlock["wep-key-flags"]
+		if ok {
+			wepKeyFlags = rawWepKeyFlags.Value().(uint32)
+		}
+
+		rawWepKeyType, ok := securityBlock["wep-key-type"]
+		if ok {
+			wepKeyType = rawWepKeyType.Value().(uint32)
+		}
+
+		rawWpsMeth, ok := securityBlock["wps-method"]
+		if ok {
+			wpsMethod = rawWpsMeth.Value().(uint32)
+		}
+	}
+
+	return &nm.ConnectionSettings{
+		ConnectionPath: path,
+		UUID:           uuid,
+		AutoConnect:    autoConnect,
+		SSID:           ssid,
+		BSSIDs:         bssids,
+		Mode:           mode,
+		Band:           band,
+		Hidden:         hidden,
+		MacAddress:     macAddress,
+		KeyMgmt:        keyMgmt,
+		AuthAlg:        authAlg,
+		Proto:          proto,
+		PskFlags:       pskFlags,
+		WepKeyFlags:    wepKeyFlags,
+		WepKeyType:     nm.WepKeyType(wepKeyType),
+		WpsMethod:      nm.WpsMethod(wpsMethod),
+	}, nil
 }
