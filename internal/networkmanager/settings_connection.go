@@ -12,6 +12,7 @@ const (
 	settingsConnectionIface = settingsIface + ".Connection"
 
 	// Methods
+	settingsConnectionUpdate      = settingsConnectionIface + ".Update"
 	settingsConnectionDelete      = settingsConnectionIface + ".Delete"
 	settingsConnectionGetSettings = settingsConnectionIface + ".GetSettings"
 	settingsConnectionGetSecrets  = settingsConnectionIface + ".GetSecrets"
@@ -65,6 +66,17 @@ type ConnectionSettings struct {
 	WepKeyFlags uint32
 	WepKeyType  WepKeyType
 	WpsMethod   WpsMethod
+}
+
+func (settingsConnection) Update(c *dbus.Client, path godbus.ObjectPath,
+	settings PropertiesMap,
+) error {
+	obj := c.Conn.Object(baseIface, path)
+	call := obj.Call(settingsConnectionUpdate, 0, settings)
+	if call.Err != nil {
+		return fmt.Errorf("Update: %w", call.Err)
+	}
+	return nil
 }
 
 func (settingsConnection) Delete(c *dbus.Client, conPath godbus.ObjectPath) error {

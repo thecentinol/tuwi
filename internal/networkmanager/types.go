@@ -1,6 +1,10 @@
 package networkmanager
 
-import "fmt"
+import (
+	"fmt"
+
+	godbus "github.com/godbus/dbus/v5"
+)
 
 const (
 	// NMWepKeyType
@@ -24,6 +28,8 @@ type NearbyConnection struct {
 }
 
 type (
+	// the map type used for properties (settings, secrets, etc)
+	PropertiesMap map[string]map[string]godbus.Variant
 	// used for NMSettingSecretFlags bitmask
 	SecretFlags uint32
 	// used for NMWepKeyType
