@@ -100,6 +100,13 @@ func (settingsConnection) GetSettings(c *dbus.Client, path godbus.ObjectPath,
 		return nil, fmt.Errorf("GetSettings: store: %w", err)
 	}
 
+	// Strip deprecated IPv6 address/route fields,
+	// callers should use address-data and route-data
+	if ipv6, ok := properties["ipv6"]; ok {
+		delete(ipv6, "addresses")
+		delete(ipv6, "routes")
+	}
+
 	return properties, nil
 }
 
