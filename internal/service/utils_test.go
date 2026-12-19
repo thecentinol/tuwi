@@ -1,7 +1,10 @@
 package service
 
 import (
+	"reflect"
 	"testing"
+
+	godbus "github.com/godbus/dbus/v5"
 
 	nm "github.com/thecentinol/tuwi/internal/networkmanager"
 )
@@ -51,12 +54,12 @@ func FuzzDetermineSecurityType(f *testing.F) {
 			t.Error("should never return empty string")
 		}
 
-		if result == "unknown" {
+		if result == secTypeUnknown {
 			t.Logf("unknown combination: flags=%d, wpa=%d, rsn=%d", flags, wpa, rsn)
 		}
 
 		if flags == 0 && wpa == 0 && rsn == 0 {
-			if result != "open" {
+			if result != secTypeOpen {
 				t.Errorf("no flags set but got %q, want open", result)
 			}
 		}
@@ -217,6 +220,145 @@ func TestDetermineStatus(t *testing.T) {
 			got := DetermineStatus(tc.nearbyBool, tc.activeBool)
 			if got != tc.want {
 				t.Errorf("DetermineStatus(%v, %v) got: %v, want: %v", tc.nearbyBool, tc.activeBool, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestPropertiesToConnectionSettings(t *testing.T) {
+	t.Parallel()
+
+	const (
+		path    = godbus.ObjectPath("/org/freedesktop/NetworkManager/Settings/1")
+		keyType = "type"
+		testMac = "AA:BB:CC:DD:EE:FF"
+	)
+
+	tests := []struct {
+		name       string
+		properties nm.PropertiesMap
+		want       *nm.ConnectionSettings
+		wantErr    bool
+	}{
+		{
+			name:       "empty properties",
+			properties: nm.PropertiesMap{},
+			want:       nil,
+		},
+		{
+			name: "non wifi connection is filtered out",
+			properties: nm.PropertiesMap{
+				nm.ConnectionSettingsConnectionBlock: {
+					keyType: godbus.MakeVariant("802-3-ethernet"),
+				},
+			},
+			want: nil,
+		},
+		{
+			name: "missing wireless block",
+			properties: nm.PropertiesMap{
+				nm.ConnectionSettingsConnectionBlock: {
+					keyType: godbus.MakeVariant(nm.ConnectionSettingsWirelessBlock),
+				},
+			},
+			wantErr: true,
+		},
+		{
+			name: "minimal wifi connection uses defaults",
+			properties: nm.PropertiesMap{
+				nm.ConnectionSettingsConnectionBlock: {
+					keyType: godbus.MakeVariant(nm.ConnectionSettingsWirelessBlock),
+				},
+				nm.ConnectionSettingsWirelessBlock: {},
+			},
+			want: &nm.ConnectionSettings{
+				ConnectionPath: path,
+				AutoConnect:    true,
+				SSID:           "unknown",
+			},
+		},
+		{
+			name: "ssid with unexpected type keeps default",
+			properties: nm.PropertiesMap{
+				nm.ConnectionSettingsConnectionBlock: {
+					keyType: godbus.MakeVariant(nm.ConnectionSettingsWirelessBlock),
+				},
+				nm.ConnectionSettingsWirelessBlock: {
+					"ssid": godbus.MakeVariant("not-bytes"),
+				},
+			},
+			want: &nm.ConnectionSettings{
+				ConnectionPath: path,
+				AutoConnect:    true,
+				SSID:           "unknown",
+			},
+		},
+		{
+			name: "full wifi connection",
+			properties: nm.PropertiesMap{
+				nm.ConnectionSettingsConnectionBlock: {
+					"type":        godbus.MakeVariant(nm.ConnectionSettingsWirelessBlock),
+					"uuid":        godbus.MakeVariant("123e4567-e89b-12d3-a456-426614174000"),
+					"autoconnect": godbus.MakeVariant(false),
+				},
+				nm.ConnectionSettingsWirelessBlock: {
+					"ssid":        godbus.MakeVariant([]byte("HomeWifi")),
+					"seen-bssids": godbus.MakeVariant([]string{testMac}),
+					"mode":        godbus.MakeVariant("infrastructure"),
+					"band":        godbus.MakeVariant("bg"),
+					"hidden":      godbus.MakeVariant(true),
+					"mac-address": godbus.MakeVariant(testMac),
+				},
+				nm.ConnectionSettingsWirelessSecurityBlock: {
+					"key-mgmt":      godbus.MakeVariant("wpa-psk"),
+					"auth-alg":      godbus.MakeVariant("open"),
+					"proto":         godbus.MakeVariant([]string{"rsn", "wpa"}),
+					"psk-flags":     godbus.MakeVariant(uint32(1)),
+					"wep-key-flags": godbus.MakeVariant(uint32(2)),
+					"wep-key-type":  godbus.MakeVariant(uint32(2)),
+					"wps-method":    godbus.MakeVariant(uint32(4)),
+				},
+			},
+			want: &nm.ConnectionSettings{
+				ConnectionPath: path,
+				UUID:           "123e4567-e89b-12d3-a456-426614174000",
+				AutoConnect:    false,
+				SSID:           "HomeWifi",
+				BSSIDs:         []string{testMac},
+				Mode:           "infrastructure",
+				Band:           "bg",
+				Hidden:         true,
+				MacAddress:     testMac,
+				KeyMgmt:        "wpa-psk",
+				AuthAlg:        "open",
+				Proto:          []string{"rsn", "wpa"},
+				PskFlags:       1,
+				WepKeyFlags:    2,
+				WepKeyType:     nm.WepKeyType(2),
+				WpsMethod:      nm.WpsMethod(4),
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := propertiesToConnectionSettings(path, tc.properties)
+
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("expected an error, got nil")
+				}
+				return
+			}
+
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("got %+v, want %+v", got, tc.want)
 			}
 		})
 	}
