@@ -19,12 +19,13 @@ import (
 type Focused string
 
 const (
-	FocusWifiSaved     Focused = "wifi-saved"
-	FocusWifiAvailable Focused = "wifi-available"
-	FocusInfoPane      Focused = "info-pane"
-	FocusHelpMenu      Focused = "help-menu"
-	FocusPasswordModal Focused = "password-modal"
-	FocusErrorModal    Focused = "error-modal"
+	FocusWifiSaved            Focused = "wifi-saved"
+	FocusWifiAvailable        Focused = "wifi-available"
+	FocusInfoPane             Focused = "info-pane"
+	FocusHelpMenu             Focused = "help-menu"
+	FocusPasswordInputModal   Focused = "password-input-modal"
+	FocusPasswordDisplayModal Focused = "password-display-modal"
+	FocusErrorModal           Focused = "error-modal"
 )
 
 type Model struct {
@@ -127,12 +128,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case events.ShowPasswordInputModalMsg:
 		m.showPasswordInputModal = true
+		m.focus = FocusPasswordInputModal
 		m.selectedNetwork = msg.Network
 		m.passwordInputModal.Content = string(msg.Network.SSID)
 		return m, m.passwordInputModal.Init()
 
 	case events.ShowPasswordDisplayModalMsg:
 		m.showPasswordDisplayModal = true
+		m.focus = FocusPasswordDisplayModal
 		m.passwordDisplayModal.SetConnectionSSID(msg.ConnectionSSID)
 		m.passwordDisplayModal.SetPassword(msg.Password)
 		return m, m.passwordDisplayModal.Init()
@@ -192,6 +195,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	m.wifiSaved.IsFocused = m.focus == FocusWifiSaved
 	m.wifiAvailable.IsFocused = m.focus == FocusWifiAvailable
+	m.passwordInputModal.Focused = m.focus == FocusPasswordInputModal
+	m.passwordDisplayModal.Focused = m.focus == FocusPasswordDisplayModal
 	m.infoPane.Focused = m.focus == FocusInfoPane
 	m.HelpMenu.IsFocused = m.focus == FocusHelpMenu
 
