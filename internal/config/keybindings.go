@@ -50,6 +50,8 @@ type Keybindings struct {
 	WifiAutoConnect      Binding
 	WifiScan             Binding
 	WifiConnectAvailable Binding
+	WifiEdit             Binding
+	WifiEditSave         Binding
 
 	// Info
 	CopyInfoField Binding
@@ -174,6 +176,22 @@ var DefaultKeybinds = Keybindings{
 		HelpKey:         "a",
 		HelpDescription: "auto-connect",
 		Description:     "Toggle auto-connect on/off for the selected WiFi connection",
+	},
+	WifiEdit: Binding{
+		ViewName:        wifiSavedView,
+		Group:           wifiSavedGroup,
+		Keys:            []string{"e"},
+		HelpKey:         "e",
+		HelpDescription: "edit",
+		Description:     "Edit a saved connection's settings",
+	},
+	WifiEditSave: Binding{
+		ViewName:        wifiSavedView,
+		Group:           wifiSavedGroup,
+		Keys:            []string{keyEnter},
+		HelpKey:         keyEnter,
+		HelpDescription: "save",
+		Description:     "Saved the updated settings for a saved connection",
 	},
 
 	// WiFi available
@@ -317,9 +335,9 @@ func (k Keybindings) All() []Binding {
 	return []Binding{
 		k.FocusedWifiSaved, k.FocusedWifiAvailable, k.FocusedInfoPane, k.Cancel, k.Quit,
 		k.WifiConnectSaved, k.WifiDisconnect, k.WifiForget, k.WifiAutoConnect, k.CopyInfoField,
-		k.WifiScan, k.WifiConnectAvailable, k.Up, k.Down, k.GotoTop, k.GotoBottom, k.OpenHelpMenu,
-		k.ErrorCopy, k.ErrorDismiss, k.PasswordInputVisibility, k.PasswordInputSubmit,
-		k.PasswordDisplayVisibility, k.PasswordDisplayCopy,
+		k.WifiScan, k.WifiConnectAvailable, k.WifiEdit, k.WifiEditSave, k.Up, k.Down, k.GotoTop,
+		k.GotoBottom, k.OpenHelpMenu, k.ErrorCopy, k.ErrorDismiss, k.PasswordInputVisibility,
+		k.PasswordInputSubmit, k.PasswordDisplayVisibility, k.PasswordDisplayCopy,
 	}
 }
 

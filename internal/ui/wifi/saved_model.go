@@ -221,6 +221,7 @@ func (s SavedModel) HelpView() []key.Binding {
 		s.keys.PasswordDisplayVisibility.ToBubbles(),
 		s.keys.WifiDisconnect.ToBubbles(),
 		s.keys.WifiForget.ToBubbles(),
+		s.keys.WifiEdit.ToBubbles(),
 	)
 	return bindings
 }

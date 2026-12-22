@@ -43,6 +43,8 @@ type keybinds struct {
 	Disconnect                    []string `toml:"disconnect"`
 	Forget                        []string `toml:"forget"`
 	AutoConnect                   []string `toml:"auto-connect"`
+	EditConnection                []string `toml:"edit-connection"`
+	SaveUpdatedConnection         []string `toml:"save-updated-connection"`
 	Scan                          []string `toml:"scan"`
 	ConnectAvailable              []string `toml:"connect-available"`
 	CopyInfoField                 []string `toml:"copy-info-field"`
@@ -179,6 +181,8 @@ func applyCfg(cfg *config) *AppConfig {
 	applyKeys(&appCfg.Keybinds.WifiDisconnect, cfg.Keybinds.Disconnect)
 	applyKeys(&appCfg.Keybinds.WifiForget, cfg.Keybinds.Forget)
 	applyKeys(&appCfg.Keybinds.WifiAutoConnect, cfg.Keybinds.AutoConnect)
+	applyKeys(&appCfg.Keybinds.WifiEdit, cfg.Keybinds.EditConnection)
+	applyKeys(&appCfg.Keybinds.WifiEditSave, cfg.Keybinds.SaveUpdatedConnection)
 	applyKeys(&appCfg.Keybinds.WifiScan, cfg.Keybinds.Scan)
 	applyKeys(&appCfg.Keybinds.WifiConnectAvailable, cfg.Keybinds.ConnectAvailable)
 	applyKeys(&appCfg.Keybinds.CopyInfoField, cfg.Keybinds.CopyInfoField)
