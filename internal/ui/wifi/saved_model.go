@@ -150,6 +150,14 @@ func (s SavedModel) Update(msg tea.Msg) (SavedModel, tea.Cmd) {
 			s.state.UpdateSaved(selected.Connection)
 			s.Table.SetRows(setSavedRows(s.state.Nearby, &s.state.ActiveConnection))
 			return s, events.WifiListChanged()
+
+		case key.Matches(msg, s.keys.WifiEdit.ToBubbles()):
+			selected := s.selectedSavedNetwork()
+			if selected == nil {
+				// TODO: add debug log
+				return s, events.ShowError(fmt.Errorf("selectedSavedNetwork: no network selected"))
+			}
+			return s, events.OpenEditModal(&selected.Connection)
 		}
 
 	case events.SavedWifiMsg:
